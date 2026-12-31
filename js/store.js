@@ -18,7 +18,7 @@ export const blank = () => ({
   run: 0,             // racha viva, cruza partidas
   best: { run: 0, at: null },
   n: 0, ok: 0, ms: 0, msn: 0, plays: 0,
-  set: { names: 'sol', labels: true, haptics: true, theme: 'auto', open: false },
+  set: { names: 'sol', labels: true, haptics: true, ref: false, theme: 'auto', open: false },
   seen: {},
 });
 

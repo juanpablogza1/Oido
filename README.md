@@ -11,6 +11,7 @@ App para entrenar el oído: suena una nota de piano y tú dices cuál es. Empiez
 Funciona sin conexión y solo en vertical.
 
 ## Qué trae
+- **Do de referencia opcional:** apagado de inicio; se pide con un botón o se vuelve automático en Ajustes o en la hoja de cada nivel.
 - **30 niveles** en cinco capítulos: teclas blancas, teclas negras, cualquier octava (solo el nombre), nota y octava, oído absoluto (sin Do de referencia). Con 70 % de aciertos se abre el siguiente.
 - **Sin fin:** tres vidas; cada 4 aciertos entra algo nuevo. Tres modos, cada uno con su récord.
 - **Piano libre:** toca y mira el color y la figura de cada nota.

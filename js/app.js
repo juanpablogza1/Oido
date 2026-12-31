@@ -74,7 +74,8 @@ function openLevel(id) {
   sheet(`${giant(l)}<div class="card-b">
     <div class="card-t"><div><h1>Nivel ${l.id}</h1><p>${tx(l.name)}. Toca las teclas de arriba para oírlas.</p></div><button class="round" data-do="cerrar" aria-label="Cerrar">${icon('x')}</button></div>
     <div class="rules">
-      <div class="rule">${l.ref === 'no' ? `${icon('broom')}<span>${tx('Sin {0} de referencia; un barrido borra la nota anterior')}</span>` : `${icon('fork')}<span>${tx(l.ref === 'cada' ? 'Suena {0} antes de cada nota' : 'Suena {0} al empezar y lo puedes repetir')}</span>`}</div>
+      ${l.ref === 'no' ? `<div class="rule">${icon('broom')}<span>${tx('Sin botón de {0}; un barrido borra la nota anterior')}</span></div>`
+        : `<button class="rule sw-row" role="switch" data-flip="ref" data-level="${id}" aria-checked="${!!set().ref}">${icon('fork')}<span>${tx(l.ref === 'cada' ? 'Oír {0} antes de cada nota' : 'Oír {0} al empezar')}</span><span class="sw"></span></button>`}
       <div class="rule">${l.ask === 'octava' ? `${icon('stairs')}<span>Di la nota y su octava (de la ${l.octs[0]} a la ${l.octs.at(-1)})</span>` : l.octs.length > 1 ? `${icon('jump')}<span>Cambia de octava, pero solo cuenta el nombre</span>` : `${icon('piano')}<span>${many(l.pcs.length, 'nota', 'notas')} en una sola octava</span>`}</div>
       <div class="rule">${icon(open ? 'star' : 'lock')}<span>${open ? `${one} de ${l.q} ${id < LEVELS.length ? 'abre el siguiente nivel' : 'para ganar una estrella'}` : `Se abre al ganar una estrella en el nivel ${id - 1}`}</span></div>
       ${best ? `<div class="rule">${icon('trophy')}<span>Tu mejor: ${best.best} de ${best.q}, el ${day(best.at)}</span>${stars(best.stars)}</div>` : ''}
@@ -185,7 +186,7 @@ class Game {
     say(this.el, '…', `${icon('fork')}Afinando`, null);
     await Promise.all([piano.unlock(), piano.ready([...this.all, DO]), this.wait(420)]);
     if (!this.alive) return;
-    if (!store.d.seen.play) this.coach(this.spec.ref === 'no' ? 'Suena una nota. Toca cuál fue.' : tx('Primero suena {0}. Después suena otra nota: toca cuál fue.'));
+    if (!store.d.seen.play) this.coach(this.spec.ref === 'no' ? 'Suena una nota: toca cuál fue.' : tx(set().ref ? 'Primero suena {0}. Después suena otra nota: toca cuál fue.' : 'Suena una nota: toca cuál fue. Si quieres comparar, usa el botón de {0}.'));
     this.ask(true);
   }
   coach(text) { const p = $('.coach', this.el); p.textContent = text || p.textContent; p.classList.toggle('off', !text); }
@@ -202,8 +203,8 @@ class Game {
     }
     const ref = this.spec.ref;
     if (ref === 'no') { if (!first) { piano.wipe(0.85); this.plate.strike(0.9); await this.wait(1080); } }
-    else if (ref === 'cada' || first) { await this.wait(first ? 120 : 360); await this.reference(); await this.wait(150); }
-    else await this.wait(420);
+    else if (set().ref && (ref === 'cada' || first)) { await this.wait(first ? 120 : 360); await this.reference(); await this.wait(150); }
+    else await this.wait(first ? 150 : 420);
     this.sound(); this.state = 'ask'; this.t0 = performance.now();
   }
   async reference() {
@@ -314,6 +315,7 @@ function openSettings() {
   sheet(`<div class="card-b"><div class="card-t"><div><h1>Ajustes</h1></div><button class="round" data-do="cerrar" aria-label="Cerrar">${icon('x')}</button></div><div>
     <div class="setg">${icon('names')}<span>Nombres</span>${seg('names', [['sol', 'Do Re Mi'], ['abc', 'C D E']])}</div>
     <div class="setg">${icon('theme')}<span>Tema</span>${seg('theme', [['auto', 'Auto'], ['light', icon('sun')], ['dark', icon('moon')]])}</div>
+    ${sw('ref', 'fork', tx('{0} automático'), 'Referencia antes de la nota')}
     ${sw('labels', 'tag', 'Nombres en las teclas', 'Quítalos para tocar de memoria')}
     ${sw('haptics', 'vibrate', 'Vibración', 'Al contestar')}
     ${sw('open', 'unlock', 'Abrir todos los niveles', 'Para saltarte los fáciles')}
@@ -372,7 +374,7 @@ document.addEventListener('click', (e) => {
   if (d.tab) show(d.tab);
   else if (d.play) { piano.ready([+d.play]).then(() => { piano.damp(0.08); piano.play(+d.play); }); }
   else if (d.set) { set()[d.set] = d.v; store.save(); theme(); show(tab); openSettings(); }
-  else if (d.flip) { set()[d.flip] = !set()[d.flip]; store.save(); show(tab); openSettings(); }
+  else if (d.flip) { set()[d.flip] = !set()[d.flip]; store.save(); show(tab); if (d.level) openLevel(+d.level); else openSettings(); }
   else DO_IT[d.do]?.(d.id);
 });
 document.addEventListener('pointerdown', (e) => { // las teclas de la portada y de la hoja suenan

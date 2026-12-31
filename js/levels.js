@@ -6,11 +6,11 @@ const FIVE = [0, 2, 4, 5, 7];
 
 /* ask: 'nota'   → basta el nombre
         'octava' → nombre y octava
-   ref: 'cada'   → suena Do antes de cada nota
-        'inicio' → suena Do al empezar y queda en un botón
-        'no'     → sin referencia, con barrido entre notas */
+   ref: 'cada'   → Do antes de cada nota    (solo si el ajuste «Do automático» está encendido;
+        'inicio' → Do al empezar la partida  apagado, Do queda en un botón)
+        'no'     → sin Do ni botón, con barrido entre notas */
 const plan = [
-  { id: 'blancas', name: 'Teclas blancas', icon: 'piano', about: 'Suena {0} y luego la nota que buscas.', ask: 'nota', ref: 'cada', levels: [
+  { id: 'blancas', name: 'Teclas blancas', icon: 'piano', about: 'Una octava, sin sostenidos.', ask: 'nota', ref: 'cada', levels: [
     ['Dos notas', [0, 7], [4]],
     ['Tres notas', [0, 4, 7], [4]],
     ['Tres vecinas', [0, 2, 4], [4]],
@@ -42,7 +42,7 @@ const plan = [
     ['Blancas en tres', WHITES, [3, 4, 5]],
     ['Doce en tres', ALL, [3, 4, 5]],
   ] },
-  { id: 'absoluto', name: 'Oído absoluto', icon: 'ear', about: 'Sin {0} de referencia. Un barrido borra la nota anterior.', ref: 'no', ask: 'nota', levels: [
+  { id: 'absoluto', name: 'Oído absoluto', icon: 'ear', about: 'Sin botón de {0}. Un barrido borra la nota anterior.', ref: 'no', ask: 'nota', levels: [
     ['Tres notas', [0, 4, 7], [4]],
     ['Siete blancas', WHITES, [4]],
     ['Las doce', ALL, [4]],
