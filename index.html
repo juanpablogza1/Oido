@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Oído</title>
+<meta name="description" content="Entrena tu oído: suena una nota de piano y tú dices cuál es. 30 niveles, de dos notas al piano completo.">
+<meta name="theme-color" content="#1f262e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oído">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!-- splash -->
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-750x1334.png">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/oido.css">
+<script>try{var t=JSON.parse(localStorage.getItem('oido.v1')||'{}').set;if(t&&t.theme&&t.theme!=='auto')document.documentElement.dataset.theme=t.theme}catch(e){}</script>
+</head>
+<body>
+<div id="app">
+  <main id="screens">
+    <section class="screen" id="s-niveles" aria-label="Niveles"></section>
+    <section class="screen" id="s-fin" aria-label="Sin fin" hidden></section>
+    <section class="screen fixed" id="s-piano" aria-label="Piano libre" hidden></section>
+    <section class="screen" id="s-record" aria-label="Récord" hidden></section>
+  </main>
+  <nav id="tabs"></nav>
+  <section id="game" class="game" hidden aria-label="Partida"></section>
+  <section id="result" class="result" hidden aria-label="Resultado"></section>
+  <div id="sheet" class="sheet" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<div id="turn"><span></span><p>Gira el teléfono: Oído se usa en vertical.</p></div>
+<label id="tick" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<noscript>Oído necesita JavaScript para sonar.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

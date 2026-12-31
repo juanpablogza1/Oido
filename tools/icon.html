@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8">
+<!-- Dibuja el ícono y las pantallas de arranque. Lo usa tools/build-icons.py -->
+<style>@font-face{font-family:Anybody;src:url(../fonts/anybody.woff2);font-weight:100 900;font-stretch:50% 150%}html,body{margin:0;background:#1f262e}canvas{display:block}</style>
+<body><script type="module">
+import { colorOf } from '../js/music.js';
+const EAR = ['M356 470 C356 330 450 236 560 236 C676 236 762 326 762 440 C762 600 640 612 622 724 C606 822 530 850 470 838 C420 828 388 790 384 742', 'M470 470 C470 398 508 352 562 352 C616 352 650 394 650 446 C650 520 566 530 566 612'];
+let seed = 20; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const bell = (s) => (rnd() + rnd() + rnd() - 1.5) * s;
+
+/** Oreja de arena centrada en (cx, cy). size = alto del lienzo de referencia. */
+function ear(x, cx, cy, size, { grains = 11500, spread = 31, grain = 1.1 } = {}) {
+  const k = size / 1024; x.fillStyle = '#fff';
+  for (const d of EAR) {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); const L = p.getTotalLength();
+    for (let j = 0, n = (grains * L) / 1700; j < n; j++) { const q = p.getPointAtLength(rnd() * L), s = grain * (4 + rnd() * 4) * k; x.globalAlpha = 0.68 + 0.32 * rnd(); x.fillRect(cx + (q.x - 559 + bell(spread)) * k, cy + (q.y - 538 + bell(spread)) * k, s, s); }
+  }
+  x.globalAlpha = 1;
+}
+window.icon = (size, scale = 1) => {
+  seed = 20; const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), bands = [0, 2, 7, 9, 11], w = 1024 / bands.length;
+  bands.forEach((p, i) => { x.fillStyle = colorOf(p, 4).bg; x.fillRect(Math.floor(i * w), 0, Math.ceil(w) + 1, 1024); });
+  ear(x, 512, 512, 1024 * 1.08 * scale);
+  const o = document.createElement('canvas'); o.width = o.height = size; const y = o.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, size, size);
+  return o.toDataURL('image/png');
+};
+window.splash = async (w, h) => {
+  await document.fonts.load('850 100px Anybody'); seed = 20;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), notes = [0, 2, 4, 5, 7, 9, 11], drop = [0.3, 0.37, 0.43, 0.46, 0.43, 0.37, 0.3], gap = w * 0.011, k = (w - gap * 8) / 7;
+  x.fillStyle = '#1f262e'; x.fillRect(0, 0, w, h);
+  notes.forEach((p, i) => { x.fillStyle = colorOf(p, 4).bg; x.beginPath(); x.roundRect(gap + i * (k + gap), -20, k, h * drop[i] + 20, [0, 0, k * 0.32, k * 0.32]); x.fill(); });
+  ear(x, w / 2, h * 0.64, w * 0.62, { grain: 1.3 });
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `850 ${w * 0.15}px Anybody`; x.letterSpacing = `${-w * 0.003}px`; c.style.fontStretch = '125%';
+  x.fillText('Oído', w / 2, h * 0.86);
+  return c.toDataURL('image/png');
+};
+window.listo = true;
+</script>
