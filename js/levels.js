@@ -70,22 +70,12 @@ export const poolOf = ({ pcs, octs }) => octs.flatMap((o) => pcs.map((p) => midi
 export const goals = (q) => [Math.ceil(q * 0.7), Math.ceil(q * 0.85), q];
 export const starsFor = (ok, q) => goals(q).filter((g) => ok >= g).length;
 
-/* ---------- sin fin: empieza con pocas notas y entra una nueva cada `every` aciertos ---------- */
+/* ---------- sin fin: todas las notas desde el inicio, con o sin negras ---------- */
 
-const grow = (start, adds, octs) => {
-  const stages = [{ pcs: start, octs }];
-  for (const a of adds) stages.push({ pcs: [...stages.at(-1).pcs, a].sort((x, y) => x - y), octs });
-  return stages;
-};
 export const ENDLESS = [
-  { id: 'blancas', name: 'Siete blancas', icon: 'piano', about: 'Empieza con {0}, {4} y {7}.', ask: 'nota', ref: 'cada', every: 4,
-    stages: grow([0, 4, 7], [2, 9, 5, 11], [4]) },
-  { id: 'doce', name: 'Doce notas', icon: 'sharp', about: 'Empieza con las blancas y van entrando las negras.', ask: 'nota', ref: 'cada', every: 4,
-    stages: grow(WHITES, [6, 10, 3, 8, 1], [4]) },
-  { id: 'octavas', name: 'Nota y octava', icon: 'stairs', about: 'De una octava a tres, y al final las doce.', ask: 'octava', ref: 'inicio', every: 4,
-    stages: [
-      { pcs: [0, 4, 7], octs: [4] }, { pcs: [0, 4, 7], octs: [4, 5] }, { pcs: [0, 4, 7], octs: [3, 4, 5] },
-      { pcs: PENTA, octs: [3, 4, 5] }, { pcs: WHITES, octs: [3, 4, 5] }, { pcs: ALL, octs: [3, 4, 5] },
-    ] },
-];
+  { id: 'blancas', name: 'Siete blancas', icon: 'piano', about: 'Sin negras. Solo el nombre.', ask: 'nota', ref: 'cada', pcs: WHITES, octs: [4] },
+  { id: 'doce', name: 'Doce notas', icon: 'sharp', about: 'Con negras. Solo el nombre.', ask: 'nota', ref: 'cada', pcs: ALL, octs: [4] },
+  { id: 'octavas', name: 'Blancas y octava', icon: 'stairs', about: 'Sin negras, en tres octavas.', ask: 'octava', ref: 'inicio', pcs: WHITES, octs: [3, 4, 5] },
+  { id: 'octavas12', name: 'Doce y octava', icon: 'stairs', about: 'Con negras, en tres octavas.', ask: 'octava', ref: 'inicio', pcs: ALL, octs: [3, 4, 5] },
+].map((e) => ({ ...e, endless: true }));
 export const endlessById = (x) => ENDLESS.find((e) => e.id === x);

@@ -86,8 +86,8 @@ function openLevel(id) {
 /* ---------- sin fin ---------- */
 
 function drawEndless() {
-  $('#s-fin').innerHTML = `<header class="head"><h1>Sin fin</h1><p>Tres vidas. Cada 4 aciertos entra algo nuevo.</p></header>
-    ${ENDLESS.map((e) => { const r = store.d.endless[e.id]; return `<button class="run" data-do="fin" data-id="${e.id}" aria-label="Jugar sin fin: ${e.name}">${hang({ ...e.stages.at(-1), ask: e.ask })}
+  $('#s-fin').innerHTML = `<header class="head"><h1>Sin fin</h1><p>Tres vidas. Suenan todas las notas desde el inicio.</p></header>
+    ${ENDLESS.map((e) => { const r = store.d.endless[e.id]; return `<button class="run" data-do="fin" data-id="${e.id}" aria-label="Jugar sin fin: ${e.name}">${hang(e)}
       <span class="run-f">${icon(e.icon)}<div><h2>${e.name}</h2><p>${tx(e.about)}</p></div>
       <span class="mark">${r?.best ? `<b>${r.best}</b><span>${icon('trophy')}récord</span>` : icon('play')}</span></span></button>`; }).join('')}`;
 }
@@ -166,18 +166,18 @@ class Game {
   constructor(kind, spec) {
     this.kind = kind; this.spec = spec; this.el = $('#game'); this.alive = true; this.timers = new Set(); this.state = 'load';
     this.round = new Round(spec, { weight: store.weight }); this.byOct = spec.ask === 'octava';
-    const last = spec.stages ? spec.stages.at(-1) : spec; this.all = poolOf(last);
+    this.all = poolOf(spec);
     this.el.innerHTML = `<div class="plate"><canvas class="bg"></canvas><canvas class="grains"></canvas>
       <div class="bar"><button class="round" data-g="salir" aria-label="Salir">${icon('x')}</button><div class="mid"></div><div class="fire" aria-label="Racha"></div></div>
       <p class="coach off"></p><div class="say"><span></span><b></b></div><div class="act"></div></div><div class="kb"></div>`;
     this.el.hidden = false;
     this.plate = new Plate($('.plate', this.el), { level: () => piano.level() });
-    this.kb = new Keyboard($('.kb', this.el), { octs: this.byOct ? last.octs : [4], active: this.active(), names: set().names, labels: set().labels, onPress: (m) => this.press(m) });
+    this.kb = new Keyboard($('.kb', this.el), { octs: this.byOct ? spec.octs : [4], active: this.active(), names: set().names, labels: set().labels, onPress: (m) => this.press(m) });
     this.el.onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) this.act(b.dataset.g); };
     $('.plate', this.el).onpointerdown = (e) => { if (!e.target.closest('button')) this.tapPlate(); };
     this.bar(); this.start();
   }
-  active() { return this.byOct ? this.round.pool : this.round.set.pcs.map((p) => midi(p, 4)); }
+  active() { return this.byOct ? this.round.pool : this.spec.pcs.map((p) => midi(p, 4)); }
   keyFor(m) { return this.byOct ? m : midi(pcOf(m), 4); }
   label(m) { return this.byOct ? `${nm(m)} ${octOf(m)}` : nm(m); }
   wait(ms) { return new Promise((ok) => { const t = setTimeout(() => { this.timers.delete(t); if (this.alive) ok(); }, ms); this.timers.add(t); }); }
@@ -192,15 +192,10 @@ class Game {
   coach(text) { const p = $('.coach', this.el); p.textContent = text || p.textContent; p.classList.toggle('off', !text); }
 
   async ask(first = false) {
-    this.state = 'pre'; const { m, added } = this.round.next(); this.m = m;
+    this.state = 'pre'; const { m } = this.round.next(); this.m = m;
     this.kb.clear(); piano.damp(0.1); if (!first) { this.plate.clear(); piano.sand(0.4); }
     this.bar(); this.acts('ask'); say(this.el, '¿?', '', null);
     if (this.round.count === 2 && !store.d.seen.play) { store.d.seen.play = 1; store.save(); this.coach(''); }
-    if (added.length && this.round.count) {
-      this.kb.setActive(this.active()); added.forEach((x) => this.kb.mark(this.keyFor(x), 'fresh'));
-      const pcs = [...new Set(added.map(pcOf))]; this.coach(this.byOct && added.length > 1 && pcs.length <= 3 ? 'Entra otra octava' : `Entra ${list(pcs.map(pcn))}`);
-      this.wait(2600).then(() => this.coach(''));
-    }
     const ref = this.spec.ref;
     if (ref === 'no') { if (!first) { piano.wipe(0.85); this.plate.strike(0.9); await this.wait(1080); } }
     else if (set().ref && (ref === 'cada' || first)) { await this.wait(first ? 120 : 360); await this.reference(); await this.wait(150); }
@@ -226,7 +221,7 @@ class Game {
     const ms = performance.now() - this.t0, m = this.m, a = this.byOct ? k : midi(pcOf(k), octOf(m)), had = store.d.best.run;
     const r = this.round.answer(a, ms), record = store.hit({ m, a, ok: r.ok, noteOk: r.noteOk, ms, ask: this.spec.ask });
     this.record = record && had >= 5; const at = this.kb.center(this.keyFor(m), this.plate.root); piano.damp(0.05); this.coach('');
-    const where = this.spec.stages || this.byOct || this.spec.octs.length > 1 ? `Octava ${octOf(m)}` : '';
+    const where = this.byOct || this.spec.octs.length > 1 ? `Octava ${octOf(m)}` : '';
     if (r.ok) {
       this.state = 'right'; buzz('ok'); piano.play(m); this.kb.mark(this.keyFor(m), 'good'); this.plate.reveal(m, { ...at, lit: true });
       say(this.el, nm(m), `${icon('check')}${where || 'Correcto'}`, m); this.acts('none'); this.bar(true);
@@ -398,6 +393,13 @@ addEventListener('appinstalled', () => { installEvent = null; toast('Instalada')
 
 /* ---------- arranque ---------- */
 
+// iPhone instalado: iOS mide la página sin la barra de estado (sobra una franja abajo) y difumina el borde de arriba.
+function fitPhone() {
+  const root = document.documentElement, app = ios && installed(), gap = screen.height - innerHeight;
+  root.classList.toggle('iphone', app);
+  if (app && innerHeight > innerWidth && gap > 0 && gap < 80) root.style.setProperty('--full', `${screen.height}px`); else root.style.removeProperty('--full');
+}
+fitPhone(); addEventListener('resize', fitPhone); addEventListener('pageshow', fitPhone);
 $('#turn span').innerHTML = icon('rotate');
 theme(); show('niveles'); piano.prepare(); navigator.storage?.persist?.().catch(() => {});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

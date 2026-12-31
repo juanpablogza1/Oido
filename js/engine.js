@@ -46,31 +46,23 @@ export function buildDeck({ pcs, octs, ask, q }, { weight = () => 1, rnd = Math.
 export class Round {
   constructor(spec, { weight = () => 1, rnd = Math.random } = {}) {
     this.spec = spec; this.weight = weight; this.rnd = rnd;
-    this.endless = !!spec.stages;
+    this.endless = !!spec.endless;
     this.lives = this.endless ? 3 : Infinity;
-    this.log = []; this.ok = 0; this.current = null; this.stage = 0; this.seq = [];
+    this.log = []; this.ok = 0; this.current = null; this.seq = [];
     if (!this.endless) this.deck = buildDeck(spec, { weight, rnd });
   }
   get total() { return this.endless ? Infinity : this.spec.q; }
   get count() { return this.log.length; }
   get over() { return this.lives <= 0 || this.log.length >= this.total; }
-  get set() { return this.endless ? this.spec.stages[this.stage] : this.spec; }
-  get pool() { return poolOf(this.set); }
+  get pool() { return poolOf(this.spec); }
 
-  /** Siguiente nota. `added` trae las notas que se acaban de sumar en el modo sin fin. */
+  /** Siguiente nota. */
   next() {
-    if (!this.endless) { this.current = this.deck[this.log.length]; return { m: this.current, added: [] }; }
-    const before = this.pool;
-    this.stage = Math.min(this.spec.stages.length - 1, Math.floor(this.ok / this.spec.every));
-    const pool = this.pool, added = pool.filter((m) => !before.includes(m));
-    let pick;
-    if (added.length && this.log.length) pick = added[Math.floor(this.rnd() * added.length)]; // la nueva se presenta de inmediato
-    else {
-      const free = pool.filter((m) => !tooMany(this.seq, m));
-      pick = weighted(free, (m) => this.weight(pcOf(m)) * (m === this.seq.at(-1) ? 0.5 : 1), this.rnd);
-    }
-    this.seq.push(pick); this.current = pick;
-    return { m: pick, added };
+    if (!this.endless) { this.current = this.deck[this.log.length]; return { m: this.current }; }
+    const free = this.pool.filter((m) => !tooMany(this.seq, m));
+    const m = weighted(free, (k) => this.weight(pcOf(k)) * (k === this.seq.at(-1) ? 0.5 : 1), this.rnd);
+    this.seq.push(m); this.current = m;
+    return { m };
   }
   answer(m, ms = 0) {
     const q = this.current;

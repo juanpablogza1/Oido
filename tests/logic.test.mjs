@@ -46,11 +46,12 @@ test('respuesta: sin octava basta el nombre; con octava cuentan las dos', () => 
 test('nivel: termina en la última pregunta', () => {
   const r = new Round(LEVELS[0]); while (!r.over) { r.next(); r.answer(r.current); } assert.equal(r.count, 10); assert.equal(r.ok, 10);
 });
-test('sin fin: tres vidas, crece cada 4 aciertos y presenta la nota nueva', () => {
+test('sin fin: todas las notas desde el inicio, con y sin negras, y tres vidas', () => {
+  assert.deepEqual(ENDLESS.map((e) => poolOf(e).length), [7, 12, 21, 36]);
   for (const e of ENDLESS) {
-    const r = new Round(e, { rnd: seeded(11) }); let size = 0;
-    for (let i = 0; i < e.stages.length * e.every + 6; i++) { const { m, added } = r.next(); if (added.length && i) assert.ok(added.includes(m)); assert.ok(r.pool.length >= size); size = r.pool.length; r.answer(m); }
-    assert.equal(r.stage, e.stages.length - 1); assert.equal(r.over, false);
+    const r = new Round(e, { rnd: seeded(11) }), heard = new Set();
+    for (let i = 0; i < 600; i++) { const { m } = r.next(); heard.add(m); r.answer(m); }
+    assert.equal(heard.size, poolOf(e).length); assert.equal(r.over, false);
     for (let i = 0; i < 3; i++) { const { m } = r.next(); r.answer(r.pool.find((x) => pcOf(x) !== pcOf(m))); }
     assert.equal(r.over, true);
   }

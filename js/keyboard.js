@@ -42,6 +42,6 @@ export class Keyboard {
   /** Centro de una tecla relativo a otro elemento. */
   center(m, rel) { const k = this.keys.get(m); if (!k) return null; const a = k.getBoundingClientRect(), b = rel.getBoundingClientRect(); return { x: a.left + a.width / 2 - b.left, y: a.top + a.height * 0.4 - b.top }; }
   mark(m, cls, on = true) { this.keys.get(m)?.classList.toggle(cls, on); }
-  clear() { for (const k of this.keys.values()) k.classList.remove('good', 'bad', 'ref', 'fresh'); }
+  clear() { for (const k of this.keys.values()) k.classList.remove('good', 'bad', 'ref'); }
 }
 export { pcOf, octOf };

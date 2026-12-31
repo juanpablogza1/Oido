@@ -13,7 +13,7 @@ Funciona sin conexión y solo en vertical.
 ## Qué trae
 - **Do de referencia opcional:** apagado de inicio; se pide con un botón o se vuelve automático en Ajustes o en la hoja de cada nivel.
 - **30 niveles** en cinco capítulos: teclas blancas, teclas negras, cualquier octava (solo el nombre), nota y octava, oído absoluto (sin Do de referencia). Con 70 % de aciertos se abre el siguiente.
-- **Sin fin:** tres vidas; cada 4 aciertos entra algo nuevo. Tres modos, cada uno con su récord.
+- **Sin fin:** tres vidas y todas las notas desde el inicio. Cuatro modos: con o sin negras, y con o sin octava. Cada uno con su récord.
 - **Piano libre:** toca y mira el color y la figura de cada nota.
 - **Récord histórico:** mejor racha, precisión, tiempo de respuesta, dominio por nota, las que confundes, 14 días y partidas. Se puede respaldar y restaurar desde Ajustes.
 
