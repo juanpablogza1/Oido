@@ -1,6 +1,6 @@
 /* Oído sin conexión. Sube VERSION en cada publicación: el teléfono baja la nueva y se recarga sola.
    Las muestras del piano viven aparte para no volver a bajarlas con cada cambio. */
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const APP = `oido-${VERSION}`;
 const SOUND = 'oido-piano-1';
 
